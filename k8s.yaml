@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-keycloak
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-keycloak
+  template:
+    metadata:
+      labels:
+        app: order-keycloak
+    spec:
+      containers:
+        - name: order-keycloak
+          image: yklee2002/order-keycloak:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: STOCK_SERVICE_URL
+              value: http://stockconfirm-keycloak-service
+            - name: PAYMENT_SERVICE_URL
+              value: http://payment-keycloak-service
+            - name: DELIVERY_SERVICE_URL
+              value: http://delivery-keycloak-service
+        
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-keycloak-service
+spec:
+  type: ClusterIP
+  selector:
+    app: order-keycloak
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
